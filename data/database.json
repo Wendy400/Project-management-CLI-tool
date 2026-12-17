@@ -1,0 +1,42 @@
+{
+    "users": [
+        {
+            "name": "Alex",
+            "email": "alex@gmail.com"
+        },
+        {
+            "name": "Wendy",
+            "email": "wendy@gmail.com"
+        }
+    ],
+    "projects": [
+        {
+            "project_id": 1,
+            "title": "CLI Tool",
+            "description": "Build a project tracker",
+            "due_date": "2027-01-30",
+            "user_email": "alex@gmail.com"
+        }
+    ],
+    "tasks": [
+        {
+            "task_id": 1,
+            "title": "Implement authentication",
+            "status": "Completed",
+            "project_id": 1,
+            "contributors": [
+                "alex@gmail.com",
+                "wendy@gmail.com"
+            ]
+        },
+        {
+            "task_id": 2,
+            "title": "Implement JSON storage",
+            "status": "Pending",
+            "project_id": 1,
+            "contributors": [
+                "wendy@gmail.com"
+            ]
+        }
+    ]
+}
