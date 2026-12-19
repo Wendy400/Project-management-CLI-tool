@@ -42,3 +42,10 @@ class Task:
             f"Status: {self.status} | "
             f"Contributors: {contributor_names or 'None'}"
         )
+
+    def __repr__(self):
+        return (
+            f"Task(id={self.task_id}, "
+            f"title={self.title!r}, "
+            f"status={self.status!r})"
+        )

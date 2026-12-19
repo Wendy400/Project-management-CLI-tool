@@ -13,6 +13,7 @@ console = Console()
 
 
 def main():
+
     # Create the main argument parser
     parser = argparse.ArgumentParser(
         description="Python Project Management CLI"
@@ -61,6 +62,20 @@ def main():
     )
     list_projects_parser.add_argument("--user")
 
+    # ---------------- EDIT PROJECT ----------------
+    edit_project_parser = subparsers.add_parser(
+        "edit-project",
+        help="Update an existing project"
+    )
+    edit_project_parser.add_argument(
+        "--project-id",
+        type=int,
+        required=True
+    )
+    edit_project_parser.add_argument("--title")
+    edit_project_parser.add_argument("--description")
+    edit_project_parser.add_argument("--due-date")
+
     # ---------------- ADD TASK ----------------
     add_task_parser = subparsers.add_parser(
         "add-task",
@@ -93,24 +108,50 @@ def main():
         required=True
     )
 
-    # Read the command entered by the user
+    # ---------------- EDIT TASK ----------------
+    edit_task_parser = subparsers.add_parser(
+        "edit-task",
+        help="Update an existing task"
+    )
+
+    edit_task_parser.add_argument(
+        "--task-id",
+        type=int,
+        required=True
+    )
+
+    edit_task_parser.add_argument("--title")
+
+    edit_task_parser.add_argument(
+        "--status",
+        choices=["Pending", "Completed"]
+    )
+
+    edit_task_parser.add_argument(
+        "--contributors",
+        nargs="*"
+    )
+
+    # Parse terminal arguments
     args = parser.parse_args()
 
-    # Load existing data from JSON
+    # Load existing data
     users, projects, tasks = load_data()
 
     # ---------------- COMMAND LOGIC ----------------
 
+    # ADD USER
     if args.command == "add-user":
 
-        # Check whether the email already exists
         existing_user = next(
             (u for u in users if u.email.lower() == args.email.lower()),
             None
         )
 
         if existing_user:
-            console.print("[red]A user with this email already exists![/red]")
+            console.print(
+                "[red]A user with this email already exists![/red]"
+            )
             return
 
         user = User(args.name, args.email)
@@ -122,6 +163,7 @@ def main():
             f"[green]User {user.name} added successfully![/green]"
         )
 
+    # LIST USERS
     elif args.command == "list-users":
 
         table = Table(title="Registered Users")
@@ -139,9 +181,9 @@ def main():
 
         console.print(table)
 
+    # ADD PROJECT
     elif args.command == "add-project":
 
-        # Find the project owner
         user = next(
             (u for u in users if u.name.lower() == args.user.lower()),
             None
@@ -165,6 +207,7 @@ def main():
 
         console.print("[green]Project added successfully![/green]")
 
+    # LIST PROJECTS
     elif args.command == "list-projects":
 
         table = Table(title="Registered Projects")
@@ -174,7 +217,6 @@ def main():
         table.add_column("Owner")
         table.add_column("Due Date")
 
-        # Filter projects by user if a user was provided
         filtered_projects = projects
 
         if args.user:
@@ -193,9 +235,53 @@ def main():
 
         console.print(table)
 
+    # EDIT PROJECT
+    elif args.command == "edit-project":
+
+        # Find the project using its ID
+        project = next(
+            (p for p in projects if p.project_id == args.project_id),
+            None
+        )
+
+        if project is None:
+            console.print("[red]Project not found![/red]")
+            return
+
+        # Check whether at least one field was provided
+        if (
+            args.title is None
+            and args.description is None
+            and args.due_date is None
+        ):
+            console.print(
+                "[yellow]Provide at least one field to update![/yellow]"
+            )
+            return
+
+        # Update the title
+        if args.title is not None:
+            try:
+                project.title = args.title
+            except ValueError as error:
+                console.print(f"[red]{error}[/red]")
+                return
+
+        # Update the description
+        if args.description is not None:
+            project.description = args.description
+
+        # Update the due date
+        if args.due_date is not None:
+            project.due_date = args.due_date
+
+        save_data(users, projects, tasks)
+
+        console.print("[green]Project updated successfully![/green]")
+
+    # ADD TASK
     elif args.command == "add-task":
 
-        # Find the project where the task belongs
         project = next(
             (p for p in projects if p.title.lower() == args.project.lower()),
             None
@@ -205,7 +291,7 @@ def main():
             console.print("[red]Project not found![/red]")
             return
 
-        # Find and validate all contributors
+        # Validate contributors before creating the task
         contributors = []
 
         for name in args.contributors:
@@ -227,14 +313,11 @@ def main():
             if user not in contributors:
                 contributors.append(user)
 
-        # Create the task
         task = Task(args.title, project)
 
-        # Assign contributors to the task
         for user in contributors:
             task.add_contributor(user)
 
-        # Add the task to its project and the task collection
         project.add_task(task)
         tasks.append(task)
 
@@ -242,6 +325,7 @@ def main():
 
         console.print("[green]Task added successfully![/green]")
 
+    # LIST TASKS
     elif args.command == "list-tasks":
 
         table = Table(title="Registered Tasks")
@@ -252,7 +336,6 @@ def main():
         table.add_column("Status")
         table.add_column("Contributors")
 
-        # Filter tasks by project if a project was provided
         filtered_tasks = tasks
 
         if args.project:
@@ -263,7 +346,6 @@ def main():
 
         for task in filtered_tasks:
 
-            # Get the names of all contributors
             contributor_names = ", ".join(
                 user.name for user in task.contributors
             ) or "None"
@@ -278,9 +360,9 @@ def main():
 
         console.print(table)
 
+    # COMPLETE TASK
     elif args.command == "complete-task":
 
-        # Find the task using its ID
         task = next(
             (t for t in tasks if t.task_id == args.task_id),
             None
@@ -295,6 +377,73 @@ def main():
         save_data(users, projects, tasks)
 
         console.print("[green]Task completed successfully![/green]")
+
+            # EDIT TASK
+    elif args.command == "edit-task":
+
+        # Find the task using its ID
+        task = next(
+            (t for t in tasks if t.task_id == args.task_id),
+            None
+        )
+
+        if task is None:
+            console.print("[red]Task not found![/red]")
+            return
+
+        # Check whether at least one field was provided
+        if (
+            args.title is None
+            and args.status is None
+            and args.contributors is None
+        ):
+            console.print(
+                "[yellow]Provide at least one field to update![/yellow]"
+            )
+            return
+
+        # Update the task title
+        if args.title is not None:
+            try:
+                task.title = args.title
+            except ValueError as error:
+                console.print(f"[red]{error}[/red]")
+                return
+
+        # Update task status
+        if args.status is not None:
+            task.status = args.status
+
+        # Update contributors if provided
+        if args.contributors is not None:
+
+            new_contributors = []
+
+            for name in args.contributors:
+                user = next(
+                    (
+                        u for u in users
+                        if u.name.lower() == name.lower()
+                        or u.email.lower() == name.lower()
+                    ),
+                    None
+                )
+
+                if user is None:
+                    console.print(
+                        f"[red]User '{name}' not found! Task not updated.[/red]"
+                    )
+                    return
+
+                if user not in new_contributors:
+                    new_contributors.append(user)
+
+            task.contributors = new_contributors
+
+        # Save changes
+        save_data(users, projects, tasks)
+
+        console.print("[green]Task updated successfully![/green]")
 
 
 if __name__ == "__main__":
