@@ -11,6 +11,10 @@
         {
             "name": "Brian",
             "email": "brian@gmail.com"
+        },
+        {
+            "name": "Annet",
+            "email": "annet@gmail.com"
         }
     ],
     "projects": [
@@ -23,9 +27,9 @@
         },
         {
             "project_id": 2,
-            "title": "Ecommerce Website",
-            "description": "Build an online shopping platform",
-            "due_date": "2027-02-15",
+            "title": "Updated Ecommerce Website",
+            "description": "An online shopping platform",
+            "due_date": "2027-03-20",
             "user_email": "brian@gmail.com"
         }
     ],
@@ -51,10 +55,12 @@
         },
         {
             "task_id": 3,
-            "title": "Create product listing",
+            "title": "Develop product catalogue",
             "status": "Pending",
             "project_id": 2,
-            "contributors": []
+            "contributors": [
+                "annet@gmail.com"
+            ]
         },
         {
             "task_id": 4,

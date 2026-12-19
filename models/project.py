@@ -38,3 +38,10 @@ class Project:
             f"Owner: {self.user.name} | "
             f"Tasks: {len(self.tasks)}"
         )
+
+    def __repr__(self):
+        return (
+            f"Project(id={self.project_id}, "
+            f"title={self.title!r}, "
+            f"owner={self.user.name!r})"
+        )

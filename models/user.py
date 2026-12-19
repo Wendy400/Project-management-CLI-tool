@@ -10,5 +10,12 @@ class User(Person):
         self.projects.append(project)
 
     def __str__(self):
-        return f"User: {self.name} | Email: {self.email} | Projects: {len(self.projects)}"         
+        return f"User: {self.name} | Email: {self.email} | Projects: {len(self.projects)}"  
+
+    def __repr__(self):
+     return (
+        f"User(name={self.name!r}, "
+        f"email={self.email!r}, "
+        f"projects={len(self.projects)})"
+    )       
 
