@@ -7,6 +7,10 @@
         {
             "name": "Wendy",
             "email": "wendy@gmail.com"
+        },
+        {
+            "name": "Brian",
+            "email": "brian@gmail.com"
         }
     ],
     "projects": [
@@ -16,6 +20,13 @@
             "description": "Build a project tracker",
             "due_date": "2027-01-30",
             "user_email": "alex@gmail.com"
+        },
+        {
+            "project_id": 2,
+            "title": "Ecommerce Website",
+            "description": "Build an online shopping platform",
+            "due_date": "2027-02-15",
+            "user_email": "brian@gmail.com"
         }
     ],
     "tasks": [
@@ -35,6 +46,33 @@
             "status": "Pending",
             "project_id": 1,
             "contributors": [
+                "wendy@gmail.com"
+            ]
+        },
+        {
+            "task_id": 3,
+            "title": "Create product listing",
+            "status": "Pending",
+            "project_id": 2,
+            "contributors": []
+        },
+        {
+            "task_id": 4,
+            "title": "Implement authentication",
+            "status": "Pending",
+            "project_id": 2,
+            "contributors": [
+                "brian@gmail.com",
+                "wendy@gmail.com"
+            ]
+        },
+        {
+            "task_id": 5,
+            "title": "Implement authentication",
+            "status": "Pending",
+            "project_id": 2,
+            "contributors": [
+                "brian@gmail.com",
                 "wendy@gmail.com"
             ]
         }
